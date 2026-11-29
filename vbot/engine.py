@@ -875,7 +875,7 @@ class Engine:
         a = self.db.one("SELECT * FROM alerts WHERE id = episode AND (mint = ? OR LOWER(LTRIM(symbol, '$')) = LOWER(?)) "
                         "ORDER BY ts DESC LIMIT 1", (q, q))
         if not a or not a["price"]:
-            return f"No BPM Scanner call found for {esc(q)}."
+            return f"No Buys Per Minute Volume Scanner call found for {esc(q)}."
         x = max(a["best_price"] or a["price"], a["price"]) / a["price"]
         sym = (a["symbol"] or "?").lstrip("$")
         peak = a["best_mcap"] if a["best_price"] and a["best_price"] > a["price"] else None
@@ -1292,7 +1292,7 @@ class Engine:
     async def on_command(self, name: str, args: list[str], is_owner: bool = True) -> str | None:
         if name in ("start", "use"):
             d = self.cfg["detector"]
-            return ("<b>BPM Scanner</b> — volume-spike alerts on new Solana pairs, "
+            return ("<b>Buys Per Minute Volume Scanner</b> — volume-spike alerts on new Solana pairs, "
                     f"after a correction of {d['min_correction_pct']:g} %+, "
                     f"market cap ≥ {cards.usd(d['min_market_cap_usd'])}.\n\n"
                     "🟡 <b>Wake</b> = the call (one per token): volume wakes up well above its normal level "

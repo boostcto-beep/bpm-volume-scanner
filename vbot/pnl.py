@@ -1,4 +1,4 @@
-"""/ppnl PNL card: the BPM background (gold logo on the left, green candles on the right) with, on the
+"""/ppnl PNL card: the background image (gold logo on the left, green candles on the right) with, on the
 right side, "PEAK AFTER ALERT", the ticker, the best multiple since the alert (gold, like the logo) and
 "ALERTED $X · PEAK $Y · AGE". Layout chosen 26/10/2026 (option 2 of 10).
 

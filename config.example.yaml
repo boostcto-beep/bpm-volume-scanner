@@ -1,4 +1,4 @@
-# BPM Volume Scanner — example configuration
+# Buys Per Minute Volume Scanner — example configuration
 #
 # Copy this file to config.yaml and tune it (config.yaml is ignored by git, so your own settings stay private).
 # Every threshold lives here. Restart the bot after a change.

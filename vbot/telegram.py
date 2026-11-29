@@ -226,7 +226,7 @@ class Telegram:
                 return await reply("Type /here inside the group topic where the alerts should go.")
             self.set_destination(chat_id, thread, chat.get("title"))
             where = "this topic" if thread else "this group"
-            return await reply(f"✅ BPM Scanner alerts will be posted in {where}.")
+            return await reply(f"✅ Buys Per Minute Volume Scanner alerts will be posted in {where}.")
         if name == "private":
             if not is_owner:
                 return

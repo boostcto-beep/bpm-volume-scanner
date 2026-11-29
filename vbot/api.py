@@ -127,7 +127,7 @@ def create_app(cfg: dict) -> FastAPI:
             raise HTTPException(400, "TELEGRAM_BOT_TOKEN is empty in .env")
         if not engine.tg.chat_id:
             raise HTTPException(400, "Send /start to your bot in Telegram first")
-        ok = await engine.tg.send("✅ BPM Scanner is connected. Alerts will arrive here.")
+        ok = await engine.tg.send("✅ Buys Per Minute Volume Scanner is connected. Alerts will arrive here.")
         if not ok:
             raise HTTPException(502, engine.tg.error or "Telegram error")
         return {"ok": True}

@@ -160,7 +160,7 @@ def exit_card(info: dict, drop_pct: float, call_mcap, now_mcap, x: float, second
 def milestone_card(info: dict, call_mcap, now_mcap, x: float, seconds: float):
     icon = "💎" if x >= 10 else "🔥" if x >= 5 else "🚀"
     lines = [f"{icon} {title(info)} <b>[{mult(x)}]</b>",
-             f"├ BPM 🟡 alert · <b>{(x - 1) * 100:+.0f}%</b>",
+             f"├ Buys Per Minute 🟡 alert · <b>{(x - 1) * 100:+.0f}%</b>",
              f"└ {usd(call_mcap)} → <b>{usd(now_mcap)}</b> ({dur(seconds)})",
              "",
              f"<code>{esc(info['mint'])}</code>"]
@@ -218,7 +218,7 @@ def best_card(rows: list[dict], window: str, since: float):
     rows: all calls of the window, best first. since: start of the counted calls (current criteria)."""
     label = WINDOWS[window][0]
     period = {"1d": "1d", "1w": "1w", "1m": "1mo"}.get(window) or f"All (since {time.strftime('%d/%m', time.localtime(since))})"
-    head = f"🛰 <b>BPM — Best Calls · {label}</b>\n\n"
+    head = f"🛰 <b>Buys Per Minute — Best Calls · {label}</b>\n\n"
     buttons = [[(("• " if w == window else "") + WINDOWS[w][0], f"cb:best:{w}") for w in WINDOWS]]
     if not rows:
         return head + f"No call in this period yet ({esc(period)}).", buttons
@@ -227,7 +227,7 @@ def best_card(rows: list[dict], window: str, since: float):
 
 def recap_card(rows: list[dict], day: str) -> str:
     """Daily recap of the free channel: same stats and top 10 as /best 1D, every token shown."""
-    head = f"🛰 <b>BPM — Daily recap · {esc(day)}</b>\n\n"
+    head = f"🛰 <b>Buys Per Minute — Daily recap · {esc(day)}</b>\n\n"
     if not rows:
         return head + "No call in the last 24 h."
     return head + _stats_and_top(rows, "24h") + _footer("\n")
@@ -261,7 +261,7 @@ def scoreboard_card(rows: list[dict]) -> str:
     rows = sorted(rows, key=lambda r: -r["gain"])
     hits = sum(1 for r in rows if r["gain"] >= 20)
     top = rows[0]
-    return (f"🏆 <b>BPM Scanner — last {len(rows)} calls</b>\n"
+    return (f"🏆 <b>Buys Per Minute — last {len(rows)} calls</b>\n"
             f"{hits}/{len(rows)} hit +20% · best: <b>${esc(top['sym'])} {top['gain']:+.0f}%</b>\n\n"
             f"<pre>{_rows(rows, numbered=False)}</pre>\n"
             f"💎 ≥ +400% · 🚀 ≥ +50% · ✅ ≥ +20% · ➖ under +20% · ❌ no move\n"

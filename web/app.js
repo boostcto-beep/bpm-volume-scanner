@@ -1,4 +1,4 @@
-// BPM Scanner dashboard — refreshes every 10 s, no build step.
+// Buys Per Minute Volume Scanner dashboard — refreshes every 10 s, no build step.
 const $ = (s) => document.querySelector(s);
 const LEVEL = { 1: ["🟡", "Wake"], 2: ["🟢", "Confirmed"], 3: ["🔥", "Acceleration"] };
 let selected = null;

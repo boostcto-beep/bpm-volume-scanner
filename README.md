@@ -1,6 +1,6 @@
-# BPM Volume Scanner
+# Buys Per Minute Volume Scanner
 
-**Buys Per Minute.** An open-source Solana memecoin scanner that watches new pairs and sends a Telegram alert when real buying volume comes back on a token that has already corrected.
+An open-source Solana memecoin scanner that watches new pairs and sends a Telegram alert when real buying volume comes back on a token that has already corrected.
 
 Most scanners call a token while it is still pumping. This one waits for the dump and the quiet phase, then alerts when buyers return with real money. Safety filters run first: holder concentration, dev share, bundlers, snipers, wash trading, volume bots and mint or freeze authority.
 
@@ -46,8 +46,8 @@ discover new pairs ─► track price / volume ─► wait for a correction + ca
 Requirements: **Python 3.12+** and a Telegram bot token from [@BotFather](https://t.me/BotFather).
 
 ```bash
-git clone https://github.com/boostcto-beep/bpm-volume-scanner.git
-cd bpm-volume-scanner
+git clone https://github.com/boostcto-beep/buys-per-minute-volume-scanner.git
+cd buys-per-minute-volume-scanner
 python -m venv .venv
 # Windows: .venv\Scripts\activate    macOS / Linux: source .venv/bin/activate
 pip install -r requirements.txt

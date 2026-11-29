@@ -37,7 +37,7 @@ def main():
         format="%(asctime)s %(levelname)s %(name)s: %(message)s",
         handlers=[logging.StreamHandler(sys.stdout),
                   logging.FileHandler(ROOT / "data" / "bot.log", encoding="utf-8")])
-    print(f"\n  BPM Volume Scanner -> {url}")
+    print(f"\n  Buys Per Minute Volume Scanner -> {url}")
     print("  Keep this window open. Close it to stop the bot.\n")
     (ROOT / "data" / "bot.pid").write_text(str(os.getpid()))
     if open_browser:
