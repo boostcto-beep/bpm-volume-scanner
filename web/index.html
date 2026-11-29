@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BPM Scanner · Volume spikes</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23172530'/%3E%3Cpath d='M5 18h5l3-8 5 14 3-6h6' fill='none' stroke='%2373c3e6' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 18 18"><path d="M1 10h3l2-5 3 9 2-4h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <span class="brand-name">BPM Scanner</span>
+      <span class="sub">Volume spikes after a 50%+ correction · new pairs &lt; 24 h · MC ≥ $30k</span>
+    </div>
+    <div class="top-meta">
+      <div class="meta"><span class="meta-label">Tokens watched</span><span class="meta-value num" id="m-tokens">–</span></div>
+      <div class="meta"><span class="meta-label">Corrected ≥50%</span><span class="meta-value num" id="m-corrected">–</span></div>
+      <div class="meta"><span class="meta-label">Migrations / h</span><span class="meta-value num" id="m-mig">–</span></div>
+      <div class="meta"><span class="meta-label">Alerts 24 h</span><span class="meta-value num" id="m-alerts">–</span></div>
+      <span class="vsep" aria-hidden="true"></span>
+      <div class="sources" id="sources" aria-label="Data sources"></div>
+      <span class="vsep" aria-hidden="true"></span>
+      <label class="level-pick">Telegram
+        <select id="level">
+          <option value="1">🟡 all levels</option>
+          <option value="2">🟢 confirmed +</option>
+          <option value="3">🔥 acceleration</option>
+        </select>
+      </label>
+      <button class="btn" id="tg-test" type="button">Test Telegram</button>
+      <button class="btn" id="pause-btn" type="button">Pause</button>
+    </div>
+  </header>
+
+  <div class="tg-banner" id="tg-banner" hidden></div>
+
+  <main class="layout">
+    <section class="panel alerts-panel">
+      <div class="panel-head">
+        <h2>Alerts</h2>
+        <div class="legend"><span>🟡 Wake = call (~40 s)</span><span>🟢 Confirmed 15 min (follow-up)</span><span>🔥 Acceleration 30-60 min (follow-up)</span></div>
+      </div>
+      <div id="alerts" class="alerts"><p class="empty">No alert yet. The bot needs about 1 h of data on a token before it can compare its volume.</p></div>
+    </section>
+
+    <section class="panel chart-panel">
+      <div class="panel-head">
+        <h2 id="chart-title">Select a token</h2>
+        <div class="chart-links" id="chart-links"></div>
+      </div>
+      <div id="chart" class="chart"></div>
+      <div class="chart-legend"><span class="sw price"></span>Price (USD) <span class="sw vol"></span>5-min volume <span class="sw base"></span>Normal volume</div>
+      <div id="chart-metrics" class="metrics"></div>
+    </section>
+
+    <section class="panel watch-panel">
+      <div class="panel-head">
+        <h2>Close to a spike</h2>
+        <span class="hint">Tokens past a 50%+ correction, sorted by current volume vs normal</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Token</th><th class="r">MC</th><th class="r">Correction</th><th class="r">From low</th><th class="r">Last 3 windows (x normal)</th><th class="r">Age</th><th>Status</th></tr></thead>
+          <tbody id="watch"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel filtered-panel">
+      <div class="panel-head"><h2>Filtered out</h2><span class="hint">Would have alerted, blocked by a safety filter</span></div>
+      <div id="filtered" class="filtered"></div>
+    </section>
+  </main>
+
+  <script src="/static/vendor/lightweight-charts.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

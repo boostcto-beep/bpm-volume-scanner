@@ -1,0 +1,163 @@
+# BPM Volume Scanner — example configuration
+#
+# Copy this file to config.yaml and tune it (config.yaml is ignored by git, so your own settings stay private).
+# Every threshold lives here. Restart the bot after a change.
+# The values below are a reasonable STARTING POINT, not a tuned strategy: replay your own data and adjust.
+# Alerts only: the bot never holds a private key and never trades.
+
+server:
+  host: 127.0.0.1          # local only — do not expose the dashboard to the internet
+  port: 8200
+
+database:
+  path: data/volume.db
+  keep_days: 3             # raw samples older than this are deleted (alerts are kept)
+
+links:
+  cluster_analyzer: ""     # optional: a URL prefix opened from the dashboard with the token mint appended
+
+sources:
+  pumpportal_ws: wss://pumpportal.fun/api/data      # free stream of Pump.fun migrations (no key)
+  dexscreener: https://api.dexscreener.com
+  dexscreener_rps: 3        # stay well under DexScreener's public rate limit
+  geckoterminal: https://api.geckoterminal.com/api/v2
+  geckoterminal_seconds_per_call: 10   # the keyless API answers 429 when called too often
+  gecko_discovery_seconds: 120  # new + trending pools
+  dex_profiles_seconds: 60      # DexScreener latest profiles + boosts
+  public_rpc: https://api.mainnet-beta.solana.com    # used when HELIUS_API_KEY is empty
+  rpc_rps: 4
+
+tracking:
+  max_pair_age_hours: 24      # "new pair" = pool created less than this ago
+  keep_after_alert_hours: 4   # alerted tokens stay polled this long (to score the result)
+  candidate_poll_seconds: 20  # tokens past their correction
+  hot_poll_seconds: 30        # young or bigger tokens
+  cold_poll_seconds: 120      # tiny or sleepy tokens
+  hot_min_market_cap_usd: 10000
+  drop_market_cap_usd: 3000   # dead: below this for 30 min -> no longer polled
+  bootstrap_min_market_cap_usd: 10000   # fetch past 5-min candles (GeckoTerminal) above this
+  max_tokens: 3000
+
+# ---------------------------------------------------------------------------
+# The detector. "Window" = a rolling 5-minute volume (USD).
+# Normal volume ("baseline") = median of the 5-minute windows of the hour
+# before the spike. A single candle can never trigger an alert.
+# ---------------------------------------------------------------------------
+detector:
+  min_market_cap_usd: 25000   # at alert time
+  min_liquidity_usd: 8000
+  min_correction_pct: 40      # drop from the all-time high to the low before the spike
+  min_minutes_since_ath: 30   # the pump must be over before we look for a new one
+  quiet_max_ratio: 0.4        # baseline must be <= this share of the biggest 5-min window (calm phase)
+  min_baseline_usd: 800       # floor so "x times normal" means something on dead charts
+  min_baseline_windows: 6     # at least 30 min of known volume before the spike
+
+  wake:                       # 🟡 level 1 = THE CALL
+    consecutive_polls: 2      # rolling 5-min volume >= mult x normal on this many polls in a row
+    max_poll_gap_seconds: 45
+    max_bounce_pct: 80        # anti-top: no call if the price is already this much above its low
+    dex_trigger_only_without_gmgn: true   # the DexScreener 5-min trigger only runs when GMGN is unavailable
+    mult: 3.0
+    min_volume_5m_usd: 4000   # last 5 minutes
+    min_bounce_pct: 10        # price above the correction low
+    min_txns_5m: 40
+    # Fast path (GMGN, real last-minute volume): the call fires when the last minute alone is
+    # >= minute_mult x a normal minute (baseline / 5), with buy volume >= buy_ratio x sell volume,
+    # on 2 GMGN reads in a row.
+    minute_mult: 6
+    minute_buy_ratio: 1.2
+    minute_min_buys: 10
+    minute_min_volume_usd: 1500
+  confirmed:                  # 🟢 level 2 — follow-up of a call, 15 min sustained
+    mult: 2.5
+    min_windows_over_2x: 2
+    min_bounce_pct: 20
+    max_fade_pct: 15          # price not more than this under the spike high
+    min_unique_buyers_15m: 40 # GeckoTerminal unique buyers (when available)
+  acceleration:               # 🔥 level 3 — follow-up of a call, 30-60 min sustained
+    sustained_windows: 6
+    hour_mult: 4.0
+    min_bounce_pct: 50
+    near_high_pct: 5
+
+  filters:
+    max_top10_pct: 30         # top 10 holders (pools excluded) above this: no call
+    # GMGN risk (only with GMGN_API_KEY; without it the call goes out with "risk unknown")
+    max_dev_hold_pct: 5       # creator + dev team wallets
+    max_bundler_pct: 25       # GMGN "top bundler trader percentage"
+    max_sniper_hold_pct: 8    # GMGN "top sniper hold rate"
+    max_avg_trade_usd: 2000   # volume / transactions: above = one whale, not a crowd
+    min_avg_trade_usd: 20     # below = volume bots spamming micro-buys
+    wash_min_mult: 8          # huge volume ...
+    wash_max_price_move_pct: 2  # ... while the price does not move = wash trading
+    # "fake distribution" rug pattern: no call when the top 10 holders hold less than this
+    # AND there were more buys than this in the last 5 min (supply spread over bot wallets)
+    fake_dist_max_top10_pct: 5
+    fake_dist_min_buys_5m: 250
+    # dev wallet with at most this many transactions before the call = fresh burner wallet:
+    # the call still goes out, with a warning on the card
+    fresh_dev_max_txs: 30
+    block_mint_authority: true
+    block_freeze_authority: true
+
+stream:                       # real-time SOL flow of PumpSwap pools (Helius websockets, needs HELIUS_API_KEY)
+  enabled: false              # turn on once you have a Helius key; watch your credit usage
+  max_pools: 300              # credit guard
+  targets_seconds: 30         # how often the list of watched pools is refreshed
+  after_call_minutes: 60      # called tokens stay recorded this long
+  min_market_cap_usd: 20000
+
+shadow:                       # on-chain trigger profiles, recorded side by side (never sent unless live_profile)
+  enabled: false              # needs the stream above
+  window_seconds: 60          # net money bought over this window (USD)...
+  max_runup_15m_pct: 50       # ...and no call if the price already did more than this in the last 15 min
+  profiles:
+    fast:   {min_buy_blocks: 3, minute_mult: 4, min_net_usd: 1000}
+    strict: {min_buy_blocks: 3, minute_mult: 5, min_net_usd: 1200}
+  # "" = shadow only (compare in the database). Set a profile name to also send its calls, in addition to GMGN.
+  live_profile: ""
+
+gmgn:                         # optional: GMGN_API_KEY in .env (read-only key)
+  rps: 2                      # keep requests smooth: bursts can get the IP banned
+  cycle_seconds: 5            # one cycle = up to rps x cycle_seconds reads
+  hot_max: 6                  # tokens read every cycle
+  warm_per_cycle: 4           # other corrected tokens, read in turn to catch sudden starts
+  warm_pool: 40
+  warm_min_market_cap_usd: 20000
+  rank_every_seconds: 10      # 1-min trending radar (data only)
+  rank_limit: 100
+  risk_max_age_minutes: 10    # risk line refreshed if older than this at call time
+
+alerts:
+  max_calls_per_token: 1      # 🟡 calls per token, ever. After the call: 🟢 / 🔥 / 🚀 follow-ups only.
+  cooldown_minutes: 60        # if max_calls_per_token > 1: minimum time between two calls
+  episode_end_minutes: 30     # episode over after 30 min without any level
+  min_followup_minutes: 5     # a 🟢 / 🔥 follow-up comes at least this long after the previous alert
+  # 🚀 milestones: short reply to the call when the price reaches +X% since the 🟡 call
+  milestones_pct: [200, 300, 400, 500, 1000]
+  milestone_step_after_pct: 1000   # after the last one: every +1000%
+  milestone_hours: 168             # calls are followed this long (milestones, best price, /best)
+  # /best only counts calls made after this date. Move it forward when you change the call criteria,
+  # so old calls made with other rules do not bias the hit rate. Empty = every call.
+  stats_since: ""
+
+telegram:
+  min_level: 1                # 1 = all, 2 = confirmed + acceleration, 3 = acceleration only
+  # Extra places the alerts go, besides the main chat of .env. The bot must be admin there.
+  #   mode full: every alert. mode free: a "free channel" (see "free" below).
+  destinations: {}
+  #   premium: {chat_id: "-100...", mode: full}
+  #   free: {chat_id: "-100...", mode: free}
+  # Free channel: one random call a day in real time, every other call locked (market cap + time, no token)
+  # and unlocked when it reaches reveal_multiple, plus a daily recap.
+  free:
+    reveal_multiple: 2
+    recap_hour: 5               # local time (utc_offset_hours)
+    utc_offset_hours: 0
+    free_call_window_hours: 20  # the free call of the day is the first call after a random time in 00:00-20:00
+    footer: ""                  # optional line under the free channel posts
+  best_posts: {hours: [], window: "1w"}   # e.g. hours [10, 22]: /best posted automatically at these local hours
+  referral: null                          # e.g. {label: "Trade", url: "https://..."}: button under every call
+
+public_leaderboard:           # optional: write the /best windows as JSON every minute (e.g. for a website)
+  path: ""

@@ -1,0 +1,27 @@
+# secrets and private settings
+.env
+.env.*
+!.env.example
+config.yaml
+
+# runtime data (database, logs, generated cards)
+data/
+*.db
+*.db-*
+*.log
+
+# python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# local tool caches
+.impeccable/
